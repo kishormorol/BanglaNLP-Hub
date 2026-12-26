@@ -347,12 +347,25 @@ function classify(title: string): string | undefined {
 }
 
 // ------------------------------------------------------------------------ load
+const inboxRaw = readFileSync(INBOX, 'utf8');
+/**
+ * discover.ts heads the inbox with a comment block stating that nothing in the
+ * file is catalogued, that every entry is unverified, and that it must not be
+ * bulk-imported. Rewriting the file used to drop it, quietly turning a warned
+ * file into an unmarked one. Preserve it verbatim.
+ */
+const inboxHeader = /^(#[^\n]*\n)+/.exec(inboxRaw)?.[0] ?? '';
+const candidates = parse(inboxRaw) as any[];
+const wanted = new Set(candidates
+  .filter((c) => c.kind === 'paper' && c.source === 'acl')
+  .map((c) => String(c.link).replace(patterns.trailingSlashes, '')));
+
 console.log(`Reading ${BIB} …`);
 const bib = readFileSync(BIB, 'utf8');
 const byUrl = new Map<string, Rec>();
 for (const raw of bib.split(patterns.bibEntry)) {
   const url = field(raw, 'url');
-  if (!url) continue;
+  if (!url || !wanted.has(url.replace(patterns.trailingSlashes, ''))) continue;
   const titleRaw = field(raw, 'title');
   if (!titleRaw) continue;
   const key = raw.match(patterns.bibKey)?.[1] ?? '';
@@ -367,17 +380,8 @@ for (const raw of bib.split(patterns.bibEntry)) {
     link: url,
   });
 }
-console.log(`  indexed ${byUrl.size} anthology records`);
+console.log(`  indexed ${byUrl.size} matching anthology records`);
 
-const inboxRaw = readFileSync(INBOX, 'utf8');
-/**
- * discover.ts heads the inbox with a comment block stating that nothing in the
- * file is catalogued, that every entry is unverified, and that it must not be
- * bulk-imported. Rewriting the file used to drop it, quietly turning a warned
- * file into an unmarked one. Preserve it verbatim.
- */
-const inboxHeader = /^(#[^\n]*\n)+/.exec(inboxRaw)?.[0] ?? '';
-const candidates = parse(inboxRaw) as any[];
 console.log(`  ${candidates.length} candidates in the inbox\n`);
 
 // -------------------------------------------------------------- existing state
