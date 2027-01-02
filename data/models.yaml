@@ -172,3 +172,12 @@
   link: https://huggingface.co/facebook/mms-tts-ben
   verified: 2026-04-22
   note: Massively Multilingual Speech TTS.
+- id: iamaber-banglatok-embed-base
+  name: iamaber/banglatok-embed-base
+  tasks: [llm]
+  stage: base
+  arch: Transformer encoder
+  params: 107M
+  link: https://huggingface.co/iamaber/banglatok-embed-base
+  verified: 2027-01-02
+  note: Cross-script Bangla, Banglish, and English retrieval encoder trained natively on banglatok bn-bpe-28k.

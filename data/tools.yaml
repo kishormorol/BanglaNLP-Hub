@@ -70,3 +70,11 @@
   install: pip install bangla
   link: https://github.com/arsho/bangla
   verified: 2026-02-09
+- id: banglatok
+  name: banglatok
+  author: iamaber
+  desc: Native-speed Go + Python subword BPE/Unigram tokenizer for Bangla, Banglish, English, and code-mixed text with zero Python dependencies and Hugging Face parity.
+  lang: Go / Python
+  install: pip install banglatok
+  link: https://github.com/iamaber/banglatok
+  verified: 2027-01-02
